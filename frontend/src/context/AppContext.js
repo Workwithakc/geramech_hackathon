@@ -10,57 +10,6 @@ export const useApp = () => {
   return context;
 };
 
-// Demo data for first-time visitors
-const demoVehicles = [
-  {
-    id: 'demo-1',
-    vehicleType: 'Car',
-    brand: 'Maruti Suzuki',
-    model: 'Swift',
-    year: '2022',
-    number: 'DL01AB1234',
-    fuelType: 'Petrol',
-    mileage: '25000'
-  },
-  {
-    id: 'demo-2',
-    vehicleType: 'SUV',
-    brand: 'Hyundai',
-    model: 'Creta',
-    year: '2021',
-    number: 'DL02CD5678',
-    fuelType: 'Diesel',
-    mileage: '38000'
-  }
-];
-
-const demoServiceHistory = [
-  {
-    id: 'service-1',
-    vehicleId: 'demo-1',
-    vehicle: 'Maruti Suzuki Swift',
-    package: { id: 'standard', name: 'Standard Service', price: 2999 },
-    date: 'Sat Jan 15 2026',
-    time: '10:00 AM',
-    garage: { name: 'KB Car Clinic - Central', rating: 4.8 },
-    status: 'completed',
-    cost: 2999,
-    timestamp: '2026-01-15T10:00:00Z'
-  },
-  {
-    id: 'service-2',
-    vehicleId: 'demo-2',
-    vehicle: 'Hyundai Creta',
-    package: { id: 'comprehensive', name: 'Comprehensive Service', price: 4999 },
-    date: 'Mon Dec 20 2025',
-    time: '02:00 PM',
-    garage: { name: 'AutoCare Service Center', rating: 4.6 },
-    status: 'completed',
-    cost: 4999,
-    timestamp: '2025-12-20T14:00:00Z'
-  }
-];
-
 export const AppProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [vehicles, setVehicles] = useState([]);
@@ -68,50 +17,15 @@ export const AppProvider = ({ children }) => {
   const [notifications, setNotifications] = useState([]);
   const [serviceHistory, setServiceHistory] = useState([]);
 
-  // Load data from localStorage on mount, with demo data fallback
+  // Load data from localStorage on mount
   useEffect(() => {
     const savedUser = localStorage.getItem('kb_user');
     const savedVehicles = localStorage.getItem('kb_vehicles');
     const savedHistory = localStorage.getItem('kb_service_history');
 
     if (savedUser) setUser(JSON.parse(savedUser));
-
-    // If no saved vehicles, use demo data
-    if (savedVehicles) {
-      const parsed = JSON.parse(savedVehicles);
-      setVehicles(parsed);
-      if (parsed.length > 0) setSelectedVehicle(parsed[0]);
-    } else {
-      setVehicles(demoVehicles);
-      setSelectedVehicle(demoVehicles[0]);
-    }
-
-    // If no saved service history, use demo data
-    if (savedHistory) {
-      setServiceHistory(JSON.parse(savedHistory));
-    } else {
-      setServiceHistory(demoServiceHistory);
-    }
-
-    // Add welcome notification for new visitors
-    if (!savedUser) {
-      setNotifications([
-        {
-          id: 'welcome-1',
-          type: 'info',
-          title: 'Welcome to KB Car Clinic! 🚗',
-          message: 'Explore your dashboard and book a service today.',
-          timestamp: new Date().toISOString()
-        },
-        {
-          id: 'reminder-1',
-          type: 'reminder',
-          title: 'Service Reminder',
-          message: 'Your Swift is due for an oil change next week.',
-          timestamp: new Date().toISOString()
-        }
-      ]);
-    }
+    if (savedVehicles) setVehicles(JSON.parse(savedVehicles));
+    if (savedHistory) setServiceHistory(JSON.parse(savedHistory));
   }, []);
 
   // Mock login
@@ -144,6 +58,55 @@ export const AppProvider = ({ children }) => {
     setNotifications(prev => [newNotification, ...prev]);
   };
 
+  // Wallet & Business Model State
+  const [walletState, setWalletState] = useState({
+    platformBalance: 42350, // Mock initial balance
+    garageBalance: 12500,   // Mock initial balance
+    transactions: [],
+    commissionRate: 15      // 15%
+  });
+
+  useEffect(() => {
+    const savedWallet = localStorage.getItem('kb_wallet_state');
+    if (savedWallet) {
+      setWalletState(JSON.parse(savedWallet));
+    }
+  }, []);
+
+  const processPayment = (amount, garageName, serviceName) => {
+    const commission = Math.round(amount * (walletState.commissionRate / 100));
+    const garageEarnings = amount - commission;
+
+    const newTransaction = {
+      id: Date.now().toString(),
+      date: new Date().toISOString(),
+      amount: amount,
+      commission: commission,
+      garageEarnings: garageEarnings,
+      garage: garageName,
+      service: serviceName,
+      status: 'completed',
+      type: 'credit'
+    };
+
+    const updatedState = {
+      ...walletState,
+      platformBalance: walletState.platformBalance + commission,
+      garageBalance: walletState.garageBalance + garageEarnings,
+      transactions: [newTransaction, ...walletState.transactions]
+    };
+
+    setWalletState(updatedState);
+    localStorage.setItem('kb_wallet_state', JSON.stringify(updatedState));
+
+    // Add notification for the wallet update
+    addNotification({
+      type: 'payment',
+      title: 'Payment Received',
+      message: `₹${amount} received. You earned ₹${garageEarnings} after commission.`
+    });
+  };
+
   const addServiceRecord = (record) => {
     const newRecord = {
       id: Date.now().toString(),
@@ -165,8 +128,11 @@ export const AppProvider = ({ children }) => {
     setSelectedVehicle,
     notifications,
     addNotification,
+    addNotification,
     serviceHistory,
-    addServiceRecord
+    addServiceRecord,
+    walletState,
+    processPayment
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

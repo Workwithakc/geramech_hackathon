@@ -10,7 +10,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 
 const vehicleTypes = ['Car', 'Bike', 'SUV', 'Commercial Vehicle'];
 const carBrands = [
-  'Maruti Suzuki', 'Hyundai', 'Tata', 'Mahindra', 'Honda', 'Toyota', 
+  'Maruti Suzuki', 'Hyundai', 'Tata', 'Mahindra', 'Honda', 'Toyota',
   'Kia', 'MG', 'Volkswagen', 'Skoda', 'Renault', 'Nissan', 'Other'
 ];
 const issues = [
@@ -61,39 +61,12 @@ const ServiceRequestPage = () => {
   };
 
   const handleSubmit = async () => {
-    try {
-      // Submit to backend
-      const response = await fetch(`${process.env.REACT_APP_BACKEND_URL}/api/service-requests`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          name: formData.name,
-          phone: formData.phone,
-          whatsapp: formData.sameAsPhone ? formData.phone : formData.whatsapp,
-          vehicleType: formData.vehicleType,
-          brand: formData.brand,
-          model: formData.model,
-          selectedIssues: formData.selectedIssues,
-          location: formData.location,
-          urgency: formData.urgency,
-        }),
-      });
-
-      if (response.ok) {
-        console.log('Request submitted successfully');
-        navigate('/confirmation', { state: { formData } });
-      } else {
-        console.error('Failed to submit request');
-        // Still navigate to confirmation for demo purposes
-        navigate('/confirmation', { state: { formData } });
-      }
-    } catch (error) {
-      console.error('Error submitting request:', error);
-      // Still navigate to confirmation for demo purposes
+    // Simulate API call for prototype
+    setTimeout(() => {
+      console.log('Request submitted successfully (Mock)');
+      // In a real app, we would send formData to the backend here
       navigate('/confirmation', { state: { formData } });
-    }
+    }, 1000);
   };
 
   const isStepValid = () => {
@@ -118,7 +91,7 @@ const ServiceRequestPage = () => {
             <ArrowLeft className="w-6 h-6" />
           </Button>
           <div>
-            <h1 className="text-2xl font-bold">Request Vehicle Service</h1>
+            <h2 className="text-2xl font-bold">Geramech</h2>
             <p className="text-sm text-blue-200">Step {step} of 3</p>
           </div>
         </div>

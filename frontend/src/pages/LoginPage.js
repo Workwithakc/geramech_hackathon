@@ -34,7 +34,7 @@ const LoginPage = () => {
           <div className="w-20 h-20 bg-yellow-400 rounded-2xl flex items-center justify-center mx-auto mb-6">
             <Wrench className="w-12 h-12 text-blue-900" />
           </div>
-          <h1 className="text-4xl font-bold text-white mb-2">KB Car Clinic</h1>
+          <h1 className="text-4xl font-bold text-white mb-2">Geramech</h1>
           <p className="text-blue-200">Complete Automotive Ecosystem</p>
         </div>
 
@@ -52,7 +52,7 @@ const LoginPage = () => {
                   id="name"
                   data-testid="login-name"
                   value={formData.name}
-                  onChange={(e) => setFormData({...formData, name: e.target.value})}
+                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   placeholder="Enter your name"
                   required
                   className="mt-2 h-12"
@@ -65,7 +65,7 @@ const LoginPage = () => {
                   data-testid="login-phone"
                   type="tel"
                   value={formData.phone}
-                  onChange={(e) => setFormData({...formData, phone: e.target.value})}
+                  onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                   placeholder="10-digit mobile number"
                   required
                   className="mt-2 h-12"

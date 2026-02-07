@@ -9,7 +9,6 @@ import { Label } from '@/components/ui/label';
 import DashboardLayout from '@/components/DashboardLayout';
 import { useApp } from '@/context/AppContext';
 import { useNavigate } from 'react-router-dom';
-import { toast } from 'sonner';
 
 const servicePackages = [
   {
@@ -45,7 +44,7 @@ const nearbyGarages = [
 
 const BookService = () => {
   const navigate = useNavigate();
-  const { selectedVehicle, addServiceRecord, addNotification } = useApp();
+  const { selectedVehicle, addServiceRecord, addNotification, processPayment } = useApp();
   const [step, setStep] = useState(1);
   const [selectedPackage, setSelectedPackage] = useState(null);
   const [selectedDate, setSelectedDate] = useState(new Date());
@@ -54,38 +53,33 @@ const BookService = () => {
 
   const handleBooking = () => {
     if (!selectedVehicle) {
-      toast.error('Please select a vehicle first');
+      alert('Please select a vehicle first from My Garage');
       navigate('/dashboard/garage');
       return;
     }
 
-    const selectedPkg = servicePackages.find(p => p.id === selectedPackage);
-    const selectedGarageData = nearbyGarages.find(g => g.id === selectedGarage);
-
     const booking = {
       vehicleId: selectedVehicle.id,
       vehicle: `${selectedVehicle.brand} ${selectedVehicle.model}`,
-      package: selectedPkg,
+      package: servicePackages.find(p => p.id === selectedPackage),
       date: selectedDate.toDateString(),
       time: selectedTime,
-      garage: selectedGarageData,
+      garage: nearbyGarages.find(g => g.id === selectedGarage),
       status: 'scheduled',
-      cost: selectedPkg?.price || 0
+      cost: servicePackages.find(p => p.id === selectedPackage)?.price || 0
     };
+
+    // Process Mock Payment
+    processPayment(booking.cost, booking.garage.name, booking.package.name);
 
     addServiceRecord(booking);
     addNotification({
       type: 'booking',
-      title: 'Service Booked Successfully!',
-      message: `Your ${booking.package.name} is scheduled for ${booking.date} at ${booking.time}`
+      title: 'Service Booked & Paid!',
+      message: `Your ${booking.package.name} is scheduled. Payment of ₹${booking.cost} confirmed.`
     });
 
-    toast.success('🎉 Service Booked Successfully!', {
-      description: `${selectedPkg.name} scheduled for ${selectedDate.toDateString()} at ${selectedTime}`,
-      duration: 5000
-    });
-
-    navigate('/dashboard');
+    navigate('/dashboard/confirmation-booking', { state: { booking } });
   };
 
   if (!selectedVehicle) {
@@ -199,8 +193,8 @@ const BookService = () => {
                         key={time}
                         onClick={() => setSelectedTime(time)}
                         className={`p-3 border-2 rounded-lg text-sm font-semibold transition-all ${selectedTime === time
-                            ? 'border-blue-600 bg-blue-50 text-blue-900'
-                            : 'border-gray-200 hover:border-blue-300'
+                          ? 'border-blue-600 bg-blue-50 text-blue-900'
+                          : 'border-gray-200 hover:border-blue-300'
                           }`}
                       >
                         <Clock className="w-4 h-4 inline mr-2" />
@@ -267,48 +261,69 @@ const BookService = () => {
           </div>
         )}
 
-        {/* Step 4: Confirm Booking */}
+        {/* Step 4: Payment Simulation */}
         {step === 4 && (
           <div className="space-y-6">
             <div className="flex items-center justify-between">
-              <h2 className="text-2xl font-bold text-gray-900">Confirm Booking</h2>
+              <h2 className="text-2xl font-bold text-gray-900">Payment Simulation</h2>
               <Button variant="outline" onClick={() => setStep(3)}>Back</Button>
             </div>
-            <Card>
-              <CardHeader>
-                <CardTitle>Booking Summary</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <p className="text-sm text-gray-600">Vehicle</p>
-                    <p className="font-semibold">{selectedVehicle.brand} {selectedVehicle.model}</p>
+
+            <Card className="border-2 border-blue-600 shadow-xl overflow-hidden">
+              <div className="bg-blue-600 text-white p-4 text-center">
+                <h3 className="font-bold text-lg">Secure In-App Payment</h3>
+                <p className="text-blue-100 text-sm">Amount held safely until service completion</p>
+              </div>
+              <CardContent className="p-6 space-y-6">
+                <div className="space-y-4">
+                  <div className="flex justify-between items-center text-gray-600">
+                    <span>Service Cost</span>
+                    <span>₹{servicePackages.find(p => p.id === selectedPackage)?.price}</span>
                   </div>
-                  <div>
-                    <p className="text-sm text-gray-600">Service Package</p>
-                    <p className="font-semibold">{servicePackages.find(p => p.id === selectedPackage)?.name}</p>
+                  <div className="flex justify-between items-center text-gray-600">
+                    <span>Taxes & Fees</span>
+                    <span>₹0</span>
                   </div>
-                  <div>
-                    <p className="text-sm text-gray-600">Date & Time</p>
-                    <p className="font-semibold">{selectedDate.toDateString()} • {selectedTime}</p>
+                  <div className="flex justify-between items-center text-green-600 bg-green-50 p-2 rounded">
+                    <span>Platform Commission (Included)</span>
+                    <span className="text-xs font-semibold">15% deducted from Garage</span>
                   </div>
-                  <div>
-                    <p className="text-sm text-gray-600">Garage</p>
-                    <p className="font-semibold">{nearbyGarages.find(g => g.id === selectedGarage)?.name}</p>
-                  </div>
-                </div>
-                <div className="border-t pt-4">
-                  <div className="flex justify-between text-xl font-bold">
-                    <span>Total Amount</span>
-                    <span className="text-blue-600">₹{servicePackages.find(p => p.id === selectedPackage)?.price}</span>
+                  <div className="border-t pt-4 flex justify-between items-center text-2xl font-bold text-gray-900">
+                    <span>Total Pay</span>
+                    <span>₹{servicePackages.find(p => p.id === selectedPackage)?.price}</span>
                   </div>
                 </div>
+
+                <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+                  <div className="flex items-start gap-3">
+                    <div className="p-2 bg-yellow-100 rounded-full">
+                      <Check className="w-4 h-4 text-yellow-700" />
+                    </div>
+                    <div>
+                      <h4 className="font-bold text-yellow-800 text-sm">Mock Transaction</h4>
+                      <p className="text-xs text-yellow-700 mt-1">
+                        Clicking Confirm will simulate a real payment event.
+                        Geramech will instantly deduct commission and credit the garage's wallet.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <Button
+                  onClick={handleBooking}
+                  className="w-full bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white text-lg h-14 shadow-lg transform transition-all hover:scale-[1.02]"
+                >
+                  <span className="flex items-center gap-2">
+                    Confirm In-App Payment (Prototype)
+                    <ArrowRight className="w-5 h-5" />
+                  </span>
+                </Button>
+
+                <p className="text-center text-xs text-gray-400">
+                  Secure 256-bit SSL Encrypted • No Real Money Deduced
+                </p>
               </CardContent>
             </Card>
-            <Button onClick={handleBooking} className="w-full bg-green-600 hover:bg-green-700 text-lg h-14">
-              <Check className="mr-2 w-5 h-5" />
-              Confirm Booking
-            </Button>
           </div>
         )}
       </div>

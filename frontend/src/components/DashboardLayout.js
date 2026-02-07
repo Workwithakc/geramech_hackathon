@@ -1,14 +1,15 @@
 import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
-  Home, Car, ShoppingCart, Calendar, History, FileText, 
-  MessageSquare, Gift, Settings, Bell, Menu, X, LogOut, 
+  Home, Car, ShoppingCart, Calendar, History, FileText,
+  MessageSquare, Gift, Settings, Bell, Menu, X, LogOut,
   Wrench, Package, TrendingUp, Users, AlertCircle, Video,
-  Calculator, Award, MapPin
+  Calculator, Award, MapPin, Brain, Crown, Shield, Wallet
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useApp } from '@/context/AppContext';
+import Logo from '@/components/Logo';
 
 const DashboardLayout = ({ children }) => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -20,15 +21,18 @@ const DashboardLayout = ({ children }) => {
     { icon: Home, label: 'Dashboard', path: '/dashboard', badge: null },
     { icon: Car, label: 'My Garage', path: '/dashboard/garage', badge: null },
     { icon: Calendar, label: 'Book Service', path: '/dashboard/booking', badge: null },
+    { icon: Wallet, label: 'My Wallet', path: '/dashboard/wallet', badge: null }, // Added Wallet menu item
+    { icon: Brain, label: 'AI Smart Calculator', path: '/dashboard/ai-calculator', badge: 'AI' },
+    { icon: MapPin, label: 'Find Garages', path: '/dashboard/garages', badge: 'AI' },
     { icon: ShoppingCart, label: 'Parts Store', path: '/dashboard/parts', badge: 'New' },
     { icon: TrendingUp, label: 'Price Compare', path: '/dashboard/compare', badge: null },
     { icon: AlertCircle, label: 'AI Diagnosis', path: '/dashboard/diagnosis', badge: 'AI' },
     { icon: History, label: 'Service History', path: '/dashboard/history', badge: null },
     { icon: Video, label: 'Video Consult', path: '/dashboard/consult', badge: null },
     { icon: Calculator, label: 'Cost Calculator', path: '/dashboard/calculator', badge: null },
-    { icon: MapPin, label: 'Find Garages', path: '/dashboard/garages', badge: null },
-    { icon: Package, label: 'Subscriptions', path: '/dashboard/subscriptions', badge: null },
+    { icon: Shield, label: 'Insurance Claim', path: '/dashboard/insurance-claim', badge: 'AI' },
     { icon: FileText, label: 'Documents', path: '/dashboard/documents', badge: null },
+    { icon: Crown, label: 'Subscriptions', path: '/dashboard/subscriptions', badge: 'Pro' },
     { icon: MessageSquare, label: 'Articles', path: '/dashboard/articles', badge: null },
     { icon: Gift, label: 'Rewards', path: '/dashboard/rewards', badge: null },
     { icon: Settings, label: 'Settings', path: '/dashboard/settings', badge: null },
@@ -56,10 +60,9 @@ const DashboardLayout = ({ children }) => {
               >
                 <Menu className="w-6 h-6" />
               </Button>
-              <Wrench className="w-8 h-8 text-yellow-400" />
-              <div>
-                <h1 className="text-xl font-bold">KB Car Clinic</h1>
-                <p className="text-xs text-blue-200">Automotive Ecosystem</p>
+              {/* Replaced with Text Logo for now as image is not available */}
+              <div className="bg-white p-2 rounded-lg shadow-sm">
+                <Logo className="h-14 w-auto" />
               </div>
             </div>
 
@@ -101,9 +104,8 @@ const DashboardLayout = ({ children }) => {
 
       {/* Sidebar */}
       <aside
-        className={`fixed left-0 top-[57px] h-[calc(100vh-57px)] bg-white shadow-xl z-40 transition-transform duration-300 w-72 overflow-y-auto ${
-          sidebarOpen ? 'translate-x-0' : '-translate-x-full'
-        } lg:translate-x-0`}
+        className={`fixed left-0 top-[100px] h-[calc(100vh-100px)] bg-white shadow-xl z-40 transition-transform duration-300 w-72 overflow-y-auto ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+          } lg:translate-x-0`}
       >
         <div className="p-4">
           <div className="space-y-1">
@@ -115,11 +117,10 @@ const DashboardLayout = ({ children }) => {
                   key={item.path}
                   to={item.path}
                   onClick={() => setSidebarOpen(false)}
-                  className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${
-                    active
-                      ? 'bg-blue-100 text-blue-900 font-semibold'
-                      : 'text-gray-700 hover:bg-gray-100'
-                  }`}
+                  className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${active
+                    ? 'bg-blue-100 text-blue-900 font-semibold'
+                    : 'text-gray-700 hover:bg-gray-100'
+                    }`}
                   data-testid={`sidebar-${item.label.toLowerCase().replace(/ /g, '-')}`}
                 >
                   <Icon className="w-5 h-5" />
@@ -157,7 +158,7 @@ const DashboardLayout = ({ children }) => {
       )}
 
       {/* Main Content */}
-      <main className="pt-[57px] lg:pl-72 min-h-screen">
+      <main className="pt-[100px] lg:pl-72 min-h-screen">
         <div className="p-4 sm:p-6 lg:p-8">
           {children}
         </div>

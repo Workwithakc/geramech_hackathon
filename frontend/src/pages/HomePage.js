@@ -4,6 +4,7 @@ import { Phone, Wrench, AlertCircle, MapPin, LayoutDashboard } from 'lucide-reac
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useApp } from '@/context/AppContext';
+import Logo from '@/components/Logo';
 
 const HomePage = () => {
   const navigate = useNavigate();
@@ -15,12 +16,8 @@ const HomePage = () => {
       <header className="bg-blue-900 text-white py-6 px-4 shadow-lg">
         <div className="max-w-6xl mx-auto">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <Wrench className="w-10 h-10 text-yellow-400" />
-              <div>
-                <h1 className="text-3xl font-bold">KB Car Clinic</h1>
-                <p className="text-sm text-blue-200">Complete Automotive Ecosystem</p>
-              </div>
+            <div className="bg-white p-4 rounded-xl shadow-lg">
+              <Logo className="h-28 sm:h-32 w-auto" />
             </div>
             <div className="flex gap-3">
               {user ? (
@@ -47,6 +44,27 @@ const HomePage = () => {
 
       {/* Main Content */}
       <main className="max-w-4xl mx-auto px-4 py-12">
+        {/* HERO EMERGENCY BUTTON - ACCESSIBLE TO ALL */}
+        <div className="mb-16 text-center">
+          <div
+            onClick={() => navigate('/emergency-ai')}
+            className="relative inline-block cursor-pointer group"
+            data-testid="homepage-emergency-button"
+          >
+            <div className="absolute -inset-4 bg-gradient-to-r from-red-600 via-red-500 to-orange-500 rounded-3xl blur-xl opacity-75 group-hover:opacity-100 animate-pulse"></div>
+            <button className="relative bg-gradient-to-r from-red-600 to-red-700 text-white px-16 py-8 rounded-3xl text-3xl font-bold shadow-2xl transform transition-all hover:scale-105 active:scale-95">
+              <div className="flex items-center gap-4">
+                <AlertCircle className="w-12 h-12 animate-bounce" />
+                <div className="text-left">
+                  <div className="text-4xl font-black">🚨 EMERGENCY HELP</div>
+                  <div className="text-sm text-red-100 font-normal mt-1">AI will find nearest open garage instantly</div>
+                </div>
+              </div>
+            </button>
+          </div>
+          <p className="text-gray-600 mt-6 text-lg">Vehicle stuck? Breakdown? Get immediate AI-powered help!</p>
+        </div>
+
         <div className="text-center mb-12">
           <h2 className="text-4xl sm:text-5xl font-bold text-gray-900 mb-4">
             Need Vehicle Help?
@@ -59,7 +77,7 @@ const HomePage = () => {
         {/* Two Main Options */}
         <div className="grid md:grid-cols-2 gap-6 mb-12">
           {/* Emergency Card */}
-          <Card 
+          <Card
             data-testid="emergency-card"
             className="border-2 border-red-500 hover:shadow-2xl transition-all cursor-pointer group"
             onClick={() => navigate('/emergency')}
@@ -75,7 +93,7 @@ const HomePage = () => {
                 <p className="text-gray-600">
                   If your car is stuck or won't move, get immediate help
                 </p>
-                <Button 
+                <Button
                   data-testid="emergency-button"
                   className="w-full h-14 bg-red-600 hover:bg-red-700 text-white text-lg font-semibold"
                 >
@@ -87,7 +105,7 @@ const HomePage = () => {
           </Card>
 
           {/* Regular Service Card */}
-          <Card 
+          <Card
             data-testid="regular-service-card"
             className="border-2 border-blue-500 hover:shadow-2xl transition-all cursor-pointer group"
             onClick={() => navigate('/service-request')}
@@ -103,7 +121,7 @@ const HomePage = () => {
                 <p className="text-gray-600">
                   For regular checkups or minor issues
                 </p>
-                <Button 
+                <Button
                   data-testid="service-request-button"
                   className="w-full h-14 bg-blue-600 hover:bg-blue-700 text-white text-lg font-semibold"
                 >
@@ -136,7 +154,7 @@ const HomePage = () => {
       <footer className="bg-gray-100 py-8 px-4 mt-16">
         <div className="max-w-4xl mx-auto text-center">
           <div className="mb-4">
-            <p className="font-bold text-gray-900 mb-1">KB Car Clinic</p>
+            <p className="font-bold text-gray-900 mb-1">Geramech</p>
             <p className="text-sm text-gray-600">Multi Brand Car Service & Repair Center</p>
           </div>
           <div className="text-gray-600 space-y-1">

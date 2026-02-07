@@ -9,9 +9,9 @@ const GarageSathi = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
   const [messages, setMessages] = useState([
-    { 
-      role: 'assistant', 
-      text: '👋 Hi! I\'m Garage Sathi, your AI automotive assistant. I can help you with emergency services, bookings, diagnosis, and answer any car-related questions!',
+    {
+      role: 'assistant',
+      text: "Hi! I'm your Geramech AI Assistant. I can help you diagnose car issues, estimate costs, or find garages. What's wrong with your car?",
       timestamp: new Date()
     }
   ]);
@@ -31,10 +31,8 @@ const GarageSathi = () => {
   }, [messages]);
 
   // Contextual greeting based on page
-  const contextMessageShownRef = useRef(false);
-  
   useEffect(() => {
-    if (isOpen && !contextMessageShownRef.current) {
+    if (isOpen) {
       const pageContexts = {
         '/dashboard': 'I see you\'re on the dashboard. Need help understanding your vehicle health or any feature?',
         '/dashboard/garage': 'Looking at your garage? I can help you add vehicles or explain vehicle details!',
@@ -46,17 +44,12 @@ const GarageSathi = () => {
 
       const context = pageContexts[location.pathname];
       if (context && messages.length === 1) {
-        contextMessageShownRef.current = true;
         setTimeout(() => {
           addMessage('assistant', context);
         }, 1000);
       }
     }
-    // Reset when chat is closed
-    if (!isOpen) {
-      contextMessageShownRef.current = false;
-    }
-  }, [location.pathname, isOpen, messages.length]);
+  }, [location.pathname, isOpen]);
 
   const addMessage = (role, text) => {
     setMessages(prev => [...prev, { role, text, timestamp: new Date() }]);
@@ -68,7 +61,7 @@ const GarageSathi = () => {
     // Emergency detection
     if (msg.includes('emergency') || msg.includes('urgent') || msg.includes('help') || msg.includes('stuck') || msg.includes('breakdown')) {
       return {
-        text: '🚨 EMERGENCY DETECTED! I\'m finding the nearest available garage for you right now...\n\n📍 KB Car Clinic - Central (1.2 km away, OPEN NOW)\n📞 Call: 8140900112\n\nShould I redirect you to emergency page?',
+        text: '🚨 EMERGENCY DETECTED! I\'m activating our AI-powered garage finder right now!\n\n✨ Our AI will:\n• Detect your location\n• Find nearby open garages\n• Check real-time availability\n• Match you with the best option\n\nShall I start the AI search?',
         action: 'emergency'
       };
     }
@@ -159,7 +152,7 @@ const GarageSathi = () => {
   const handleQuickAction = (action) => {
     switch (action) {
       case 'emergency':
-        navigate('/emergency');
+        navigate('/emergency-ai');
         setIsOpen(false);
         break;
       case 'booking':
@@ -213,9 +206,8 @@ const GarageSathi = () => {
       {/* Chat Window */}
       {isOpen && (
         <div
-          className={`fixed bottom-6 right-6 z-50 bg-white rounded-2xl shadow-2xl transition-all ${
-            isMinimized ? 'w-80 h-16' : 'w-96 h-[600px]'
-          }`}
+          className={`fixed bottom-6 right-6 z-50 bg-white rounded-2xl shadow-2xl transition-all ${isMinimized ? 'w-80 h-16' : 'w-96 h-[600px]'
+            }`}
           data-testid="garage-sathi-chat"
         >
           {/* Header */}
@@ -258,11 +250,10 @@ const GarageSathi = () => {
                     className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
                   >
                     <div
-                      className={`max-w-[80%] p-3 rounded-2xl ${
-                        msg.role === 'user'
+                      className={`max-w-[80%] p-3 rounded-2xl ${msg.role === 'user'
                           ? 'bg-blue-600 text-white rounded-br-none'
                           : 'bg-gray-100 text-gray-900 rounded-bl-none'
-                      }`}
+                        }`}
                     >
                       <p className="text-sm whitespace-pre-line">{msg.text}</p>
                       <p className="text-xs mt-1 opacity-70">

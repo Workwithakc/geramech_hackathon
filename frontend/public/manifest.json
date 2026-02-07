@@ -1,12 +1,22 @@
 {
-  "short_name": "KB Car Clinic",
-  "name": "KB Car Clinic - Vehicle Service Request",
+  "short_name": "Geramech",
+  "name": "Geramech - 24x7 Garage Network",
   "description": "Request vehicle service or get emergency help instantly",
   "icons": [
     {
-      "src": "favicon.ico",
+      "src": "logo.jpg",
       "sizes": "64x64 32x32 24x24 16x16",
-      "type": "image/x-icon"
+      "type": "image/jpeg"
+    },
+    {
+      "src": "logo.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg"
+    },
+    {
+      "src": "logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
     }
   ],
   "start_url": ".",

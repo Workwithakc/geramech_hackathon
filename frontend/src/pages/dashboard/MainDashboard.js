@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  Car, Calendar, AlertTriangle, TrendingUp, Clock,
+  Car, Calendar, AlertTriangle, TrendingUp, Clock, 
   DollarSign, Award, ArrowRight, Bell, ShoppingCart, Zap
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -30,16 +30,16 @@ const MainDashboard = () => {
 
     // Calculate stats
     const totalSpent = serviceHistory.reduce((sum, service) => sum + (service.cost || 0), 0);
-    setStats(prevStats => ({
-      ...prevStats,
+    setStats({
+      ...stats,
       totalSpent,
       servicesCompleted: serviceHistory.length
-    }));
-  }, [user, serviceHistory, navigate]);
+    });
+  }, [user, serviceHistory]);
 
   const quickActions = [
     { icon: Calendar, label: 'Book Service', path: '/dashboard/booking', color: 'bg-blue-500' },
-    { icon: AlertTriangle, label: 'Emergency SOS', path: '/emergency', color: 'bg-red-500' },
+    { icon: AlertTriangle, label: 'Emergency SOS', path: '/emergency-ai', color: 'bg-red-500' },
     { icon: ShoppingCart, label: 'Buy Parts', path: '/dashboard/parts', color: 'bg-green-500' },
     { icon: TrendingUp, label: 'Compare Prices', path: '/dashboard/compare', color: 'bg-purple-500' },
   ];
@@ -74,6 +74,31 @@ const MainDashboard = () => {
             Book Service Now
           </Button>
         </div>
+
+        {/* EMERGENCY SOS BANNER - PROMINENT */}
+        <Card className="border-4 border-red-500 bg-gradient-to-r from-red-50 to-orange-50">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-4">
+                <div className="w-16 h-16 bg-red-600 rounded-full flex items-center justify-center animate-pulse">
+                  <AlertTriangle className="w-8 h-8 text-white" />
+                </div>
+                <div>
+                  <h3 className="text-2xl font-bold text-red-900 mb-1">Need Emergency Help?</h3>
+                  <p className="text-red-700">AI will find nearest open garage in seconds</p>
+                </div>
+              </div>
+              <Button 
+                onClick={() => navigate('/emergency-ai')}
+                className="bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 h-14 px-8 text-lg font-bold"
+                data-testid="emergency-sos-banner"
+              >
+                <AlertTriangle className="mr-2 w-5 h-5" />
+                Get Emergency Help
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
 
         {/* Stats Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">

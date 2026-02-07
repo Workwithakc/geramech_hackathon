@@ -4,6 +4,7 @@ import { ArrowLeft, RefreshCw, Phone, Calendar, MapPin, AlertCircle } from 'luci
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import Logo from '@/components/Logo';
 
 const AdminPage = () => {
   const navigate = useNavigate();
@@ -12,17 +13,38 @@ const AdminPage = () => {
 
   const fetchRequests = async () => {
     setLoading(true);
-    try {
-      const response = await fetch(`${process.env.REACT_APP_BACKEND_URL}/api/service-requests`);
-      if (response.ok) {
-        const data = await response.json();
-        setRequests(data.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp)));
-      }
-    } catch (error) {
-      console.error('Error fetching requests:', error);
-    } finally {
+    // Simulate network delay
+    setTimeout(() => {
+      // Mock data for prototype
+      const mockRequests = [
+        {
+          id: 1,
+          name: 'Rahul Kumar',
+          phone: '9876543210',
+          vehicleType: 'Car',
+          brand: 'Maruti Suzuki',
+          model: 'Swift',
+          selectedIssues: ['Vehicle not starting'],
+          location: 'Indiranagar',
+          urgency: 'immediate',
+          timestamp: new Date().toISOString()
+        },
+        {
+          id: 2,
+          name: 'Priya Singh',
+          phone: '9898989898',
+          vehicleType: 'Car',
+          brand: 'Hyundai',
+          model: 'Creta',
+          selectedIssues: ['Regular servicing'],
+          location: 'Koramangala',
+          urgency: 'flexible',
+          timestamp: new Date(Date.now() - 86400000).toISOString()
+        }
+      ];
+      setRequests(mockRequests);
       setLoading(false);
-    }
+    }, 1000);
   };
 
   useEffect(() => {
@@ -56,6 +78,13 @@ const AdminPage = () => {
     });
   };
 
+  // Add mock wallet state for admin view
+  const [walletStats, setWalletStats] = useState({
+    balance: 42350,
+    today: 1250,
+    jobs: 84
+  });
+
   return (
     <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white pb-20">
       {/* Header */}
@@ -72,8 +101,9 @@ const AdminPage = () => {
               <ArrowLeft className="w-6 h-6" />
             </Button>
             <div>
-              <h1 className="text-2xl font-bold">Service Requests</h1>
-              <p className="text-sm text-blue-200">{requests.length} total requests</p>
+              <div className="bg-white p-2 rounded-lg shadow-sm">
+                <Logo className="h-14 w-auto" />
+              </div>
             </div>
           </div>
           <Button
@@ -89,6 +119,64 @@ const AdminPage = () => {
       </header>
 
       <main className="max-w-6xl mx-auto px-4 py-8">
+
+        {/* --- PLATFORM WALLET WIDGET --- */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+          <Card className="bg-gradient-to-br from-gray-900 to-gray-800 text-white border-0 shadow-xl">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm font-medium text-gray-400 flex items-center gap-2">
+                <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
+                Platform Earnings Wallet
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="text-4xl font-bold mb-1">₹{walletStats.balance.toLocaleString()}</div>
+              <div className="text-xs text-gray-400 mb-4">Total Commission Earned</div>
+
+              <div className="grid grid-cols-2 gap-4 border-t border-gray-700 pt-4">
+                <div>
+                  <div className="text-green-400 font-bold">+₹{walletStats.today}</div>
+                  <div className="text-[10px] text-gray-500">Today's Revenue</div>
+                </div>
+                <div>
+                  <div className="text-blue-400 font-bold">{walletStats.jobs}</div>
+                  <div className="text-[10px] text-gray-500">Completed Jobs</div>
+                </div>
+              </div>
+
+              <div className="mt-4 flex items-center gap-2 bg-gray-800/50 p-2 rounded text-[10px] text-gray-500">
+                <AlertCircle className="w-3 h-3" />
+                Simulated Data for Prototype
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="p-6 flex flex-col justify-center h-full">
+              <div className="text-sm font-medium text-gray-500 mb-2">Commission Model</div>
+              <div className="text-3xl font-bold text-blue-600">15%</div>
+              <p className="text-sm text-gray-600">Flat rate per service</p>
+              <div className="mt-4 text-xs text-gray-400">
+                Revenue scales automatically with order volume. No manual intervention required.
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="p-6 flex flex-col justify-center h-full">
+              <div className="text-sm font-medium text-gray-500 mb-2">Active Garages</div>
+              <div className="text-3xl font-bold text-green-600">12</div>
+              <p className="text-sm text-gray-600">Verified Partners</p>
+              <div className="mt-4 flex gap-2">
+                <Badge variant="outline" className="text-green-600 border-green-200 bg-green-50">10 Online</Badge>
+                <Badge variant="outline" className="text-gray-500">2 Offline</Badge>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        <h2 className="text-xl font-bold text-gray-900 mb-4 px-1">Recent Service Requests</h2>
+
         {loading && requests.length === 0 ? (
           <Card>
             <CardContent className="p-8 text-center text-gray-600">
@@ -104,8 +192,8 @@ const AdminPage = () => {
         ) : (
           <div className="space-y-4">
             {requests.map((request) => (
-              <Card 
-                key={request.id} 
+              <Card
+                key={request.id}
                 data-testid={`request-card-${request.id}`}
                 className="hover:shadow-lg transition-shadow"
               >
@@ -172,7 +260,7 @@ const AdminPage = () => {
                     </Button>
                     <Button
                       data-testid={`whatsapp-button-${request.id}`}
-                      onClick={() => window.open(`https://wa.me/91${request.phone}?text=Hello ${request.name}, this is KB Car Clinic regarding your service request.`, '_blank')}
+                      onClick={() => window.open(`https://wa.me/91${request.phone}?text=Hello ${request.name}, this is Geramech regarding your service request.`, '_blank')}
                       variant="outline"
                       className="border-green-600 text-green-600 hover:bg-green-50"
                     >
